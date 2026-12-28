@@ -13,8 +13,8 @@ const NUMBER_CHARS = ['零', '一', '二', '三', '四', '五', '六', '七', '�
 const elements = {
   hand: document.querySelector('#hand'),
   rivers: document.querySelector('#rivers'),
+  discardHistory: document.querySelector('#discard-history'),
   callContent: document.querySelector('#call-content'),
-  gameLog: document.querySelector('#game-log'),
   playerMelds: document.querySelector('#player-melds'),
   tableMessage: document.querySelector('#table-message'),
   playerStatus: document.querySelector('#player-status'),
@@ -22,7 +22,7 @@ const elements = {
   handCount: document.querySelector('#hand-count'),
   turnIndicator: document.querySelector('#turn-indicator'),
   dealerLabel: document.querySelector('#dealer-label'),
-  logCount: document.querySelector('#log-count')
+  discardCount: document.querySelector('#discard-count')
 };
 
 let state;
@@ -52,7 +52,7 @@ function startGame() {
     wall,
     hands: Array.from({ length: 4 }, () => []),
     melds: Array.from({ length: 4 }, () => []),
-    rivers: Array.from({ length: 4 }, () => []),
+    discards: [],
     current: 0,
     dealer: 0,
     phase: 'discard',
@@ -80,6 +80,15 @@ function tileOrder(type) {
 
 function sortedHand(hand) {
   return [...hand].sort((first, second) => tileOrder(first) - tileOrder(second));
+}
+
+function riverTileOrder(type) {
+  const [suit, value] = type.split('-');
+  const suitOrder = { bamboo: 0, dot: 1, character: 2, wind: 3, dragon: 4 }[suit];
+  const rank = suit === 'wind' ? WINDS.indexOf(value) + 1
+    : suit === 'dragon' ? DRAGONS.indexOf(value) + 1
+      : Number(value);
+  return suitOrder * 10 + rank;
 }
 
 function tileMarkup(type, options = {}) {
@@ -200,7 +209,7 @@ function priority(option) {
 
 function processDiscard(seat, type) {
   state.hands[seat].splice(state.hands[seat].indexOf(type), 1);
-  state.rivers[seat].push(type);
+  state.discards.push({ seat, type });
   state.pending = { seat, type };
   state.justDrew = false;
   state.current = seat;
@@ -444,6 +453,14 @@ function meldMarkup(meld, compact = false) {
   return `<div class="${compact ? 'mini-meld' : 'meld-group'}" aria-label="${meld.kind}">${faceTiles}</div>`;
 }
 
+function recentDiscardMarkup(discard) {
+  return `<li class="recent-discard" aria-label="${SEAT_NAMES[discard.seat]} discarded ${tileName(discard.type)}"><span class="recent-discard-seat">${SEAT_NAMES[discard.seat]}</span>${tileMarkup(discard.type, { button: false, discarded: true })}</li>`;
+}
+
+function discardStackMarkup(type, count) {
+  return `<div class="discard-stack" aria-label="${tileName(type)}: ${count} of 4 discarded">${tileMarkup(type, { button: false, discarded: true })}<span class="discard-count">${count}/4</span></div>`;
+}
+
 function seatMarkup(seat) {
   const active = state.current === seat && !state.ended && state.phase !== 'claim';
   const exposed = state.melds[seat].map((meld) => meldMarkup(meld, true)).join('');
@@ -503,7 +520,18 @@ function render() {
     seatElement.classList.toggle('active', state.current === seat && !state.ended && state.phase !== 'claim');
   }
 
-  elements.rivers.innerHTML = [1, 2, 3].map((seat) => `<div class="river river-seat-${seat}" aria-label="${SEAT_NAMES[seat]} discards">${state.rivers[seat].map((type) => tileMarkup(type, { button: false, discarded: true })).join('')}</div>`).join('');
+  const discardCounts = new Map();
+  for (const discard of state.discards) discardCounts.set(discard.type, (discardCounts.get(discard.type) || 0) + 1);
+  const pooledTiles = [...discardCounts]
+    .sort(([first], [second]) => riverTileOrder(first) - riverTileOrder(second))
+    .map(([type, count]) => discardStackMarkup(type, count))
+    .join('');
+  elements.rivers.innerHTML = `<div class="river pooled-river" aria-label="Shared discards">${pooledTiles || '<span class="river-empty">No discards yet</span>'}</div>`;
+  const recentDiscards = state.discards.slice(-5).reverse();
+  elements.discardHistory.innerHTML = recentDiscards.length
+    ? recentDiscards.map(recentDiscardMarkup).join('')
+    : '<li class="discard-history-empty">No discards yet</li>';
+  elements.discardCount.textContent = `${recentDiscards.length} / 5`;
   elements.hand.innerHTML = sortedHand(state.hands[0]).map((type) => tileMarkup(type)).join('');
   elements.playerMelds.innerHTML = state.melds[0].map((meld) => meldMarkup(meld)).join('');
   elements.wallCount.textContent = String(state.wall.length);
@@ -518,8 +546,6 @@ function render() {
     : state.humanOptions ? 'A tile is available to call'
       : state.current === 0 ? 'Your turn · choose a tile to discard'
         : 'Other players are taking their turns';
-  elements.gameLog.innerHTML = state.log.slice(-7).map((entry) => `<li>${entry}</li>`).join('');
-  elements.logCount.textContent = String(state.log.length).padStart(2, '0');
   renderCalls();
 }
 
