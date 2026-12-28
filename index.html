@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081629">
+  <title>Mahjong Table</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="masthead">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span>中</span></div>
+        <div>
+          <p class="eyebrow">OFFLINE TABLE · 4 SEATS</p>
+          <h1>Mahjong <span>桌</span></h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="rules-chip"><span class="rules-dot"></span> Chinese Classical</div>
+        <button class="icon-button new-game-button" id="new-game" type="button" aria-label="Start a new hand" title="Start a new hand">
+          <span aria-hidden="true">↻</span><span class="button-label">New hand</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="game-layout" aria-label="Mahjong game">
+      <section class="table-panel" aria-label="Table and opponents">
+        <div class="table-frame">
+          <div class="seat seat-north" id="seat-2"></div>
+          <div class="seat seat-west" id="seat-3"></div>
+          <div class="seat seat-east" id="seat-1"></div>
+
+          <div class="table-center">
+            <div class="table-center-top">
+              <span class="round-mark" aria-hidden="true">中</span>
+              <div>
+                <div class="table-caption">THE TABLE</div>
+                <div class="wall-count"><span class="wall-indicator"></span><span id="wall-count">83</span> tiles left</div>
+              </div>
+            </div>
+            <div class="rivers" id="rivers" aria-label="Discarded tiles"></div>
+            <div class="table-message" id="table-message" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="calls-section" aria-labelledby="calls-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">YOUR TURN</p>
+              <h2 id="calls-title">Calls &amp; actions</h2>
+            </div>
+            <span class="turn-indicator" id="turn-indicator" aria-label="Turn status"></span>
+          </div>
+          <div class="call-content" id="call-content" aria-live="polite"></div>
+        </section>
+
+        <section class="history-section" aria-labelledby="history-title">
+          <div class="section-heading compact-heading">
+            <div>
+              <p class="eyebrow">ROUND NOTES</p>
+              <h2 id="history-title">Table log</h2>
+            </div>
+            <span class="log-count" id="log-count">0</span>
+          </div>
+          <ol class="game-log" id="game-log" aria-live="polite"></ol>
+        </section>
+
+        <div class="rules-note">
+          <span class="note-mark" aria-hidden="true">!</span>
+          <p><strong>136 tiles.</strong> Make four melds and a pair. Chow only from the player to your left. No flowers or bonus scoring in this test table.</p>
+        </div>
+      </aside>
+
+      <section class="player-panel" aria-label="Your hand">
+        <div class="player-heading">
+          <div class="player-identity">
+            <div class="player-seal">你</div>
+            <div>
+              <p class="eyebrow">EAST SEAT · HUMAN</p>
+              <h2>Your hand <span id="hand-count">14</span></h2>
+            </div>
+          </div>
+          <div class="player-status" id="player-status">Your turn · choose a tile to discard</div>
+        </div>
+        <div class="player-melds" id="player-melds" aria-label="Your exposed melds"></div>
+        <div class="hand-tray" id="hand" role="group" aria-label="Your tiles"></div>
+        <div class="hand-footer">
+          <span>Click or tap a tile to discard</span>
+          <span class="hand-foot-right"><span class="keycap">AUTO SORTED</span><span id="dealer-label">DEALER</span></span>
+        </div>
+      </section>
+    </section>
+    <footer class="page-footer"><span>Mahjong Table</span><span>LOCAL GAME · NO CONNECTION REQUIRED</span></footer>
+  </main>
+</body>
+</html>
