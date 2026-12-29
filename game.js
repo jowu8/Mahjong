@@ -473,7 +473,7 @@ function seatMarkup(seat) {
   const exposed = state.melds[seat].map((meld) => meldMarkup(meld, true)).join('');
   const backTiles = seat === 0 ? '' : `<span class="back-tiles" aria-hidden="true">${'<i class="back-tile"></i>'.repeat(Math.min(state.hands[seat].length, 7))}</span>`;
   const descriptor = state.ended && state.log[state.log.length - 1].startsWith(`${SEAT_NAMES[seat]} wins`) ? 'Winner' : `${SEAT_WINDS[seat]} · ${state.hands[seat].length} concealed`;
-  return `<div class="seat-avatar">${['你', '梅', '君', '林'][seat]}</div><div class="seat-details"><span class="seat-name">${SEAT_NAMES[seat]}</span><span class="seat-meta">${descriptor}</span></div>${backTiles}<span class="seat-melds">${exposed}</span>${active ? '<span class="wall-indicator" aria-label="Current turn"></span>' : ''}`;
+  return `<div class="seat-avatar">${['東', '南', '西', '北'][seat]}</div><div class="seat-details"><span class="seat-name">${SEAT_NAMES[seat]}</span><span class="seat-meta">${descriptor}</span></div>${backTiles}<span class="seat-melds">${exposed}</span>${active ? '<span class="wall-indicator" aria-label="Current turn"></span>' : ''}`;
 }
 
 function actionButton(label, action, extra = '', data = '') {
