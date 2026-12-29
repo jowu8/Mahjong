@@ -57,6 +57,7 @@ function startGame() {
     dealer: 0,
     phase: 'discard',
     justDrew: true,
+    drawnTile: null,
     pending: null,
     humanOptions: null,
     ended: false,
@@ -66,6 +67,7 @@ function startGame() {
     for (let seat = 0; seat < 4; seat += 1) state.hands[seat].push(state.wall.pop());
   }
   state.hands[state.dealer].push(state.wall.pop());
+  state.drawnTile = state.hands[state.dealer].at(-1);
   addLog('The wall is built. East opens the hand.');
   render();
 }
@@ -96,10 +98,11 @@ function tileMarkup(type, options = {}) {
   const face = FACE_LABELS[type];
   const mark = face ? face[0] : SUIT_MARKS[suit];
   const small = face ? face[1] : NUMBER_CHARS[Number(value)];
-  const className = `tile suit-${suit}${options.discarded ? ' discarded' : ''}`;
+  const className = `tile suit-${suit}${options.discarded ? ' discarded' : ''}${options.drawn ? ' is-drawn' : ''}`;
   const button = options.button !== false;
   const tag = button ? 'button' : 'span';
-  const attrs = button ? `type="button" data-type="${type}" aria-label="${tileName(type)}"` : `aria-label="${tileName(type)}"`;
+  const label = `${tileName(type)}${options.drawn ? ', newly drawn' : ''}`;
+  const attrs = button ? `type="button" data-type="${type}" aria-label="${label}"` : `aria-label="${label}"`;
   return `<${tag} class="${className}" ${attrs}><span class="tile-face"><span class="tile-small">${small}</span><span class="tile-mark">${mark}</span></span></${tag}>`;
 }
 
@@ -210,6 +213,7 @@ function priority(option) {
 function processDiscard(seat, type) {
   state.hands[seat].splice(state.hands[seat].indexOf(type), 1);
   state.discards.push({ seat, type });
+  if (seat === 0) state.drawnTile = null;
   state.pending = { seat, type };
   state.justDrew = false;
   state.current = seat;
@@ -301,6 +305,7 @@ function executeClaim(seat, option) {
   state.current = seat;
   state.phase = 'discard';
   state.justDrew = false;
+  state.drawnTile = null;
   addLog(`${SEAT_NAMES[seat]} called ${option.kind}${option.kind === 'chow' ? ` ${option.sequence.join(' · ')}` : ''}.`);
 
   if (option.kind === 'kong') {
@@ -338,7 +343,9 @@ function drawForSeat(seat) {
     render();
     return false;
   }
-  state.hands[seat].push(state.wall.pop());
+  const drawnTile = state.wall.pop();
+  state.hands[seat].push(drawnTile);
+  state.drawnTile = seat === 0 ? drawnTile : null;
   state.current = seat;
   state.phase = 'discard';
   state.justDrew = true;
@@ -532,7 +539,12 @@ function render() {
     ? recentDiscards.map(recentDiscardMarkup).join('')
     : '<li class="discard-history-empty">No discards yet</li>';
   elements.discardCount.textContent = `${recentDiscards.length} / 5`;
-  elements.hand.innerHTML = sortedHand(state.hands[0]).map((type) => tileMarkup(type)).join('');
+  let drawnTileMarked = false;
+  elements.hand.innerHTML = sortedHand(state.hands[0]).map((type) => {
+    const isDrawn = !drawnTileMarked && state.current === 0 && state.phase === 'discard' && type === state.drawnTile;
+    if (isDrawn) drawnTileMarked = true;
+    return tileMarkup(type, { drawn: isDrawn });
+  }).join('');
   elements.playerMelds.innerHTML = state.melds[0].map((meld) => meldMarkup(meld)).join('');
   elements.wallCount.textContent = String(state.wall.length);
   elements.handCount.textContent = String(state.hands[0].length);
