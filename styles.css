@@ -151,7 +151,7 @@ h1 span { color: var(--red); font-size: 23px; }
 .tile.suit-bamboo .tile-mark { color: #347b54; }
 .tile.suit-wind .tile-mark, .tile.suit-dragon .tile-mark { color: #a94437; }
 .tile.suit-dragon[data-type="dragon-green"] .tile-mark { color: #26744b; }
-.tile.suit-dragon[data-type="dragon-white"] .tile-mark { color: #4c777c; }
+.tile.suit-bamboo .tile-mark { font-family: Arial, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0; }
 .tile.discarded, .mini-meld .tile { cursor: default; }
 .tile.discarded:hover, .mini-meld .tile:hover, .meld-group .tile:hover { transform: none; }
 .hand-footer { justify-content: space-between; gap: 10px; padding-top: 5px; color: #788178; font: 9px Arial, sans-serif; }

@@ -1,14 +1,14 @@
 const SUITS = ['character', 'dot', 'bamboo'];
 const WINDS = ['east', 'south', 'west', 'north'];
-const DRAGONS = ['red', 'green', 'white'];
+const DRAGONS = ['red', 'green'];
 const SEAT_NAMES = ['You', 'Mei', 'Jun', 'Lin'];
 const SEAT_WINDS = ['East', 'South', 'West', 'North'];
 const FACE_LABELS = {
-  'wind-east': ['東', 'E'], 'wind-south': ['南', 'S'], 'wind-west': ['西', 'W'], 'wind-north': ['北', 'N'],
-  'dragon-red': ['中', 'R'], 'dragon-green': ['發', 'G'], 'dragon-white': ['白', 'W']
+  'wind-east': ['E', 'WIND'], 'wind-south': ['S', 'WIND'], 'wind-west': ['W', 'WIND'], 'wind-north': ['N', 'WIND'],
+  'dragon-red': ['R', 'DRGN'], 'dragon-green': ['G', 'DRGN']
 };
-const SUIT_MARKS = { character: '萬', dot: '●', bamboo: '〣' };
-const NUMBER_CHARS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const SUIT_MARKS = { character: 'C', dot: '●', bamboo: '|||' };
+const NUMBER_CHARS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 const elements = {
   hand: document.querySelector('#hand'),
@@ -473,7 +473,7 @@ function seatMarkup(seat) {
   const exposed = state.melds[seat].map((meld) => meldMarkup(meld, true)).join('');
   const backTiles = seat === 0 ? '' : `<span class="back-tiles" aria-hidden="true">${'<i class="back-tile"></i>'.repeat(Math.min(state.hands[seat].length, 7))}</span>`;
   const descriptor = state.ended && state.log[state.log.length - 1].startsWith(`${SEAT_NAMES[seat]} wins`) ? 'Winner' : `${SEAT_WINDS[seat]} · ${state.hands[seat].length} concealed`;
-  return `<div class="seat-avatar">${['你', '梅', '君', '林'][seat]}</div><div class="seat-details"><span class="seat-name">${SEAT_NAMES[seat]}</span><span class="seat-meta">${descriptor}</span></div>${backTiles}<span class="seat-melds">${exposed}</span>${active ? '<span class="wall-indicator" aria-label="Current turn"></span>' : ''}`;
+  return `<div class="seat-avatar">${SEAT_WINDS[seat][0]}</div><div class="seat-details"><span class="seat-name">${SEAT_NAMES[seat]}</span><span class="seat-meta">${descriptor}</span></div>${backTiles}<span class="seat-melds">${exposed}</span>${active ? '<span class="wall-indicator" aria-label="Current turn"></span>' : ''}`;
 }
 
 function actionButton(label, action, extra = '', data = '') {
