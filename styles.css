@@ -139,7 +139,11 @@ h1 span { color: var(--red); font-size: 23px; }
 .player-melds { display: flex; gap: 7px; min-height: 0; margin: 8px 0 0; }
 .meld-group { display: flex; gap: 2px; padding: 3px; border: 1px solid #ded7c4; border-radius: 3px; background: #f2eee2; }
 .meld-group .tile { width: 33px; height: 43px; }
-.hand-tray { display: flex; align-items: flex-end; gap: clamp(2px, .48vw, 7px); min-height: 96px; overflow-x: auto; overflow-y: hidden; padding: 13px 3px 5px; scrollbar-color: #c5b98f transparent; scrollbar-width: thin; }
+.hand-tray { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: visible; padding: 11px 3px 5px; }
+.hand-row { display: flex; align-items: center; min-width: 0; gap: 7px; padding: 3px 0; border-bottom: 1px solid rgb(119 148 181 / 15%); }
+.hand-row:last-child { border-bottom: 0; }
+.hand-row-label { flex: 0 0 66px; color: #879bb8; font: 700 8px Arial, sans-serif; letter-spacing: .7px; }
+.hand-row-tiles { display: flex; flex: 1 1 auto; align-items: flex-end; gap: clamp(2px, .48vw, 7px); min-width: 0; min-height: 82px; overflow-x: auto; overflow-y: hidden; padding: 8px 4px 7px; scrollbar-color: #35618f transparent; scrollbar-width: thin; }
 .tile { position: relative; display: grid; flex: 0 0 auto; place-items: stretch; width: clamp(36px, 4.1vw, 52px); height: clamp(53px, 5.8vw, 72px); padding: 0; border: 1px solid #d7d1be; border-radius: 4px; background: #e3decf; box-shadow: 0 3px 0 #c4bdab, 0 5px 7px rgb(14 28 21 / 14%); cursor: pointer; transition: transform 110ms ease, box-shadow 110ms ease; }
 .tile:hover { z-index: 1; transform: translateY(-6px); box-shadow: 0 5px 0 #c4bdab, 0 9px 12px rgb(14 28 21 / 18%); }
 .tile:focus-visible { z-index: 2; outline: 2px solid #c24e37; outline-offset: 2px; }
@@ -220,7 +224,10 @@ h1 span { color: var(--red); font-size: 23px; }
   .player-status { max-width: 125px; padding-top: 5px; font-size: 9px; line-height: 1.4; }
   .player-seal { width: 31px; height: 31px; font-size: 17px; }
   .player-heading h2 { font-size: 15px; }
-  .hand-tray { gap: 3px; min-height: 83px; padding-top: 11px; }
+  .hand-tray { gap: 2px; padding-top: 8px; }
+  .hand-row { gap: 4px; }
+  .hand-row-label { flex-basis: 55px; font-size: 7px; letter-spacing: .4px; }
+  .hand-row-tiles { min-height: 69px; gap: 3px; padding: 6px 3px; }
   .tile { width: clamp(33px, calc((100vw - 62px) / 14), 44px); height: 53px; }
   .tile-mark { font-size: 19px; }
   .hand-footer { font-size: 8px; }
@@ -366,7 +373,7 @@ h1 span { color: #26d477; font-size: inherit; }
 .player-heading h2 span { color: #bfcee4; background: #1d385d; }
 .player-status { color: #9db3d0; }
 .meld-group { border-color: #294771; background: #142b4b; }
-.hand-tray { scrollbar-color: #35618f transparent; }
+.hand-row-tiles { scrollbar-color: #35618f transparent; }
 .tile { border-color: #bfcbe0; background: #dfe7f3; box-shadow: 0 3px 0 #aab6c9, 0 5px 7px rgb(0 0 0 / 25%); }
 .tile:hover { box-shadow: 0 5px 0 #aab6c9, 0 9px 12px rgb(0 0 0 / 30%); }
 .tile:focus-visible { outline-color: #4ca3ff; }

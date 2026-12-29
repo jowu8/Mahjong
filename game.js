@@ -1,6 +1,8 @@
 const SUITS = ['character', 'dot', 'bamboo'];
 const WINDS = ['east', 'south', 'west', 'north'];
 const DRAGONS = ['red', 'green'];
+const HAND_ROW_ORDER = ['bamboo', 'dot', 'character', 'wind', 'dragon'];
+const HAND_ROW_LABELS = { bamboo: 'BAMBOO', dot: 'DOTS', character: 'CHARACTERS', wind: 'WINDS', dragon: 'DRAGONS' };
 const SEAT_NAMES = ['You', 'Mei', 'Jun', 'Lin'];
 const SEAT_WINDS = ['East', 'South', 'West', 'North'];
 const FACE_LABELS = {
@@ -82,6 +84,14 @@ function tileOrder(type) {
 
 function sortedHand(hand) {
   return [...hand].sort((first, second) => tileOrder(first) - tileOrder(second));
+}
+
+function handRows(hand) {
+  const sorted = sortedHand(hand);
+  return HAND_ROW_ORDER.map((suit) => ({
+    suit,
+    tiles: sorted.filter((type) => type.startsWith(`${suit}-`))
+  })).filter((row) => row.tiles.length > 0);
 }
 
 function riverTileOrder(type) {
@@ -540,10 +550,13 @@ function render() {
     : '<li class="discard-history-empty">No discards yet</li>';
   elements.discardCount.textContent = `${recentDiscards.length} / 5`;
   let drawnTileMarked = false;
-  elements.hand.innerHTML = sortedHand(state.hands[0]).map((type) => {
-    const isDrawn = !drawnTileMarked && state.current === 0 && state.phase === 'discard' && type === state.drawnTile;
-    if (isDrawn) drawnTileMarked = true;
-    return tileMarkup(type, { drawn: isDrawn });
+  elements.hand.innerHTML = handRows(state.hands[0]).map(({ suit, tiles }) => {
+    const tileMarkupForRow = tiles.map((type) => {
+      const isDrawn = !drawnTileMarked && state.current === 0 && state.phase === 'discard' && type === state.drawnTile;
+      if (isDrawn) drawnTileMarked = true;
+      return tileMarkup(type, { drawn: isDrawn });
+    }).join('');
+    return `<div class="hand-row hand-row-${suit}"><span class="hand-row-label">${HAND_ROW_LABELS[suit]}</span><div class="hand-row-tiles">${tileMarkupForRow}</div></div>`;
   }).join('');
   elements.playerMelds.innerHTML = state.melds[0].map((meld) => meldMarkup(meld)).join('');
   elements.wallCount.textContent = String(state.wall.length);
